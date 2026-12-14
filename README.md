@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <img src="./profile-3d-contrib/profile-night-rainbow.svg" alt="Oliver Wu's 3D contributions graph" width="100%" />
+  <img src="./profile-card/profile-card.svg" alt="Oliver Wu's contribution calendar, languages and activity" width="100%" />
 </p>
 
 ---
