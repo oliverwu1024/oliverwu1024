@@ -160,11 +160,11 @@ const oliver = {
       </a>
     </td>
     <td width="50%" valign="top">
-      <h3>🪄 <a href="https://oliverwu1024.github.io">Personal Portfolio (v1)</a></h3>
-      <p>First-iteration responsive React SPA — multi-page navigation, smooth animations, deployed on GitHub Pages.</p>
-      <p><sub><b>React 19 · Vite 7 · CSS3 · GitHub Pages</b></sub></p>
-      <a href="https://github.com/oliverwu1024/oliverwu1024.github.io">
-        <img src="https://github-readme-stats.vercel.app/api/pin/?username=oliverwu1024&repo=oliverwu1024.github.io&theme=material-palenight&hide_border=true" />
+      <h3>📈 <a href="https://oliverwu1024.dev/demo">Portfolio Dashboard</a></h3>
+      <p>Investment dashboard for stocks, crypto, DeFi and cash — dip scoring, Claude-written market briefs, Telegram alerts, and two-step buy orders. The live demo runs on made-up data, no sign-in needed.</p>
+      <p><sub><b>React 19 · TypeScript · Next.js 16 · Rust/Axum · Redis · Claude API</b></sub></p>
+      <a href="https://github.com/oliverwu1024/oliver_web/tree/main/desk">
+        <img src="https://raw.githubusercontent.com/oliverwu1024/oliver_web/main/desk/screenshots/overview.png" alt="Portfolio Dashboard overview — view source" width="100%" />
       </a>
     </td>
   </tr>
