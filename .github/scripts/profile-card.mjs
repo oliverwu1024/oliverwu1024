@@ -13,7 +13,8 @@ const query = `query($login:String!){user(login:$login){
     totalCommitContributions totalIssueContributions totalPullRequestContributions
     totalPullRequestReviewContributions totalRepositoryContributions
     commitContributionsByRepository(maxRepositories:100){
-      contributions{totalCount} repository{primaryLanguage{name color}}}
+      contributions{totalCount} repository{
+        languages(first:20, orderBy:{field:SIZE, direction:DESC}){totalSize edges{size node{name}}}}}
     contributionCalendar{totalContributions
       weeks{contributionDays{date contributionCount contributionLevel weekday}}}}
   repositories(first:100, ownerAffiliations:OWNER, isFork:false){
@@ -77,20 +78,31 @@ const PANEL_H = 250;
 const H = LOWER + PANEL_H;
 const midY = LOWER + PANEL_H / 2 + 4;
 
-// languages, weighted by commit contributions per repo (same as the 3D action)
+// Languages: each repo's commits are split across its languages by code size, so
+// secondary languages get credit instead of everything going to the primary one.
 const langMap = new Map();
 for (const r of cc.commitContributionsByRepository) {
-  const l = r.repository.primaryLanguage;
-  if (!l) continue;
-  const cur = langMap.get(l.name) ?? { name: l.name, color: l.color ?? "#8b949e", n: 0 };
-  cur.n += r.contributions.totalCount;
-  langMap.set(l.name, cur);
+  const { totalSize, edges } = r.repository.languages;
+  if (!totalSize) continue;
+  for (const { size, node } of edges) {
+    const cur = langMap.get(node.name) ?? { name: node.name, n: 0 };
+    cur.n += r.contributions.totalCount * (size / totalSize);
+    langMap.set(node.name, cur);
+  }
 }
 let langs = [...langMap.values()].sort((a, b) => b.n - a.n);
 if (langs.length > 6) {
   const rest = langs.slice(5).reduce((s, l) => s + l.n, 0);
-  langs = [...langs.slice(0, 5), { name: "Other", color: "#6e7681", n: rest }];
+  langs = [...langs.slice(0, 5), { name: "Other", n: rest }];
 }
+// GitHub's own language colors are too alike here (TypeScript/Python are both blue,
+// Kotlin/C# both purple), so use a fixed high-contrast color per language.
+const LANG_COLORS = {
+  TypeScript: "#338ced", Kotlin: "#e76624", "C#": "#00a888", Python: "#d28e05",
+  Rust: "#e24d8b", JavaScript: "#0aac23", R: "#9887ef", CSS: "#eb6263", Other: "#6e7681",
+};
+const spare = Object.values(LANG_COLORS).filter((c) => !langs.some((l) => LANG_COLORS[l.name] === c));
+for (const l of langs) l.color = LANG_COLORS[l.name] ?? spare.shift() ?? LANG_COLORS.Other;
 const langTotal = langs.reduce((s, l) => s + l.n, 0) || 1;
 const pct = (n) => { const v = (n / langTotal) * 100; return v > 0 && v < 1 ? "<1%" : `${Math.round(v)}%`; };
 
@@ -98,10 +110,10 @@ let donut = "";
 {
   const cx = PAD + 78, cy = midY, r = 58, sw = 26, circ = 2 * Math.PI * r;
   let acc = 0;
-  donut += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${C.levels.NONE}" stroke-width="${sw}"/>`;
+  donut += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${langs.length ? C.bg : C.levels.NONE}" stroke-width="${sw}"/>`;
   for (const l of langs) {
     const len = (l.n / langTotal) * circ;
-    donut += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${l.color}" stroke-width="${sw}" stroke-dasharray="${len.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"><title>${esc(l.name)}: ${((l.n / langTotal) * 100).toFixed(1)}%</title></circle>`;
+    donut += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${l.color}" stroke-width="${sw}" stroke-dasharray="${Math.max(len - 2, 0.5).toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"><title>${esc(l.name)}: ${((l.n / langTotal) * 100).toFixed(1)}%</title></circle>`;
     acc += len;
   }
   const lx = cx + r + sw / 2 + 24, rowH = 24;
