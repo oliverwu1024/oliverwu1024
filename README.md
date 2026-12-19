@@ -168,6 +168,17 @@ const oliver = {
       </a>
     </td>
   </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <h3>📄 <a href="https://arxiv.org/abs/2612.05032">The Price of Generality in Time Series Foundation Models: GRAIN for Yearly Forecasting</a></h3>
+      <p>Why generalist foundation models can stay suboptimal on specific domains (a James-Stein view of pretraining), and GRAIN, a specialist prior-data fitted network for yearly series, which beats generalist foundation models and statistical baselines on the yearly subset of GIFT-Eval.</p>
+      <p><sub>Xueying Long, <b>Che-Yu Wu</b>, Angus Dempster, Daniel F. Schmidt, Christoph Bergmeir · arXiv preprint, Dec 2026</sub></p>
+      <p><sub><b>Python · PyTorch · Bayesian ML · Prior-Fitted Networks</b></sub></p>
+      <a href="https://arxiv.org/abs/2612.05032">
+        <img src="https://img.shields.io/badge/arXiv-2612.05032-B31B1B?style=for-the-badge&logo=arxiv&logoColor=white" alt="arXiv 2612.05032" />
+      </a>
+    </td>
+  </tr>
 </table>
 
 ---
